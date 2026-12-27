@@ -13,6 +13,8 @@ for host in ${HOSTS:-}; do
   for try in 1 2 3; do
     answer=$(curl -sS -m 60 -A 'vulco-certificate-action' -H 'x-vulco-from: github-action /' -w '\n%{http_code}' "${SERVICE:-https://vulco.io/pq}/$host?require=$REQUIRE" 2>&1)
     code=${answer##*$'\n'} text=${answer%$'\n'*}
+    # The service ends its sentence with a line break, which would show as %0A.
+    while [[ $text == *[$'\r\n'] ]]; do text=${text%?}; done
     [[ $code == 429 && $try -lt 3 ]] || break
     sleep "${WAIT:-20}"
   done
