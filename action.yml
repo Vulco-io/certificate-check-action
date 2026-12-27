@@ -1,0 +1,26 @@
+name: 'Certificate check for 15 March 2027'
+description: 'Fails when browsers plan to stop trusting your website certificate on 15 March 2027, or when it soon runs out. Free.'
+author: 'Vulco.io Ltd'
+branding:
+  icon: 'shield'
+  color: 'orange'
+
+inputs:
+  hosts:
+    description: 'Public host names to check, separated by spaces or new lines.'
+    required: true
+  require:
+    description: 'What each host must meet: trust2027, cert30 (or another number of days) and pq (post-quantum key exchange), separated by commas.'
+    required: false
+    default: 'trust2027,cert30'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Check the certificates from outside
+      shell: bash
+      env:
+        HOSTS: ${{ inputs.hosts }}
+        REQUIRE: ${{ inputs.require }}
+        SERVICE: 'https://vulco.io/pq'
+      run: bash "$GITHUB_ACTION_PATH/check.sh"

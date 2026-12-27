@@ -1,0 +1,20 @@
+# Runs this action on our own site, so we notice when it stops working.
+name: Check
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  own-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          hosts: vulco.io
